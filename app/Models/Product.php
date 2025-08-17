@@ -6,10 +6,18 @@ use Illuminate\Database\Eloquent\Model;
 
 class Product extends Model
 {
-    protected $fillable = ['nombre','descripcion','precio','stock','activo'];
+    protected $fillable = ['name','description','price','stock','active','category_id'];
 
     protected $casts = [
-        'precio' => 'decimal:2',
-        'activo' => 'boolean',
+        'price' => 'decimal:2',
+        'active' => 'boolean',
     ];
+
+    public function category() {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function saleItems() {
+        return $this->hasMany(Sale_Item::class);
+    }
 }

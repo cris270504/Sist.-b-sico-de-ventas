@@ -11,13 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('products', function (Blueprint $table) {
+        Schema::create('sales', function (Blueprint $table) {
             $table->id();
-            $table->String('nombre',50);
-            $table->Text('descripcion')->nullable();
-            $table->Decimal('precio',10,2);
-            $table->unsignedInteger('stock')->default(0);
-            $table->Boolean('activo')->default(true);
+            $table->foreignId('customer_id')->constrained('customers');
+            $table->dateTime('date');
+            $table->decimal('total', 12, 2);
+            $table->text('notes')->nullable();
             $table->timestamps();
         });
     }
@@ -27,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('productos');
+        Schema::dropIfExists('sales');
     }
 };

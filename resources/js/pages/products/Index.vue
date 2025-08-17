@@ -1,53 +1,26 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue'
 import { Head, Link, usePage, router } from '@inertiajs/vue3'
-
-// UI
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Eye, Pencil, Trash2, CirclePlus } from 'lucide-vue-next'
+import type { Product } from '@/types'
+import FlashNative from '@/components/FlashNative.vue'
 
-// Iconos
-import { Eye,Pencil, Trash2, CirclePlus } from 'lucide-vue-next'
+const props = defineProps<{ products: Product[] }>()
+const breadcrumbs = [{ title: 'Productos', href: '/products' }]
 
-// Props que vienen de Inertia
-const { props } = usePage()
-
-interface Product {
-  id: number
-  nombre: string
-  descripcion?: string
-  precio: number
-  stock: number
-  activo: boolean
-}
-
-const products = (props.products as Product[]) || []
-
-// Breadcrumbs simples
-const breadcrumbs = [
-  { title: 'Productos', href: '/products' }
-]
-
-//Eliminar
-const deleteProduct = async (id:number) => {
-    if (!window.confirm('¿Estás seguro de que deseas eliminar este producto?')) return;
-
-    router.delete(`/products/${id}`, {
-      preserveScroll: true,
-      onSuccess: () => {
-          router.visit('/products', {replace: true });
-      },
-      onError: (errors) => {
-          console.error('Error al eliminar producto:', errors);
-      }
-    });
+const deleteProduct = (id: number) => {
+  if (!window.confirm('¿Estás seguro de que deseas eliminar este producto?')) return
+  router.delete(`/products/${id}`, {
+    preserveScroll: true,
+  })
 }
 </script>
 
 <template>
   <Head title="Productos" />
   <AppLayout :breadcrumbs="breadcrumbs">
-    <!-- Botón crear -->
     <div class="p-4">
       <Button as-child size="sm" class="bg-indigo-500 text-white hover:bg-indigo-700">
         <Link href="/products/create">  <CirclePlus /> Crear
@@ -55,7 +28,6 @@ const deleteProduct = async (id:number) => {
       </Button>
     </div>
 
-    <!-- Tabla -->
     <div class="p-4">
       <Table>
         <TableCaption>Lista de Productos</TableCaption>
@@ -65,17 +37,19 @@ const deleteProduct = async (id:number) => {
             <TableHead>Descripción</TableHead>
             <TableHead>Precio</TableHead>
             <TableHead>Stock</TableHead>
+            <TableHead>Categoría</TableHead>
             <TableHead>Activo</TableHead>
             <TableHead class="text-center">Acciones</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           <TableRow v-for="product in products" :key="product.id">
-            <TableCell>{{ product.nombre }}</TableCell>
-            <TableCell>{{ product.descripcion || 'Sin descripción' }}</TableCell>
-            <TableCell>{{ new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(product.precio) }}</TableCell>
+            <TableCell>{{ product.name }}</TableCell>
+            <TableCell>{{ product.description || 'Sin descripción' }}</TableCell>
+            <TableCell>{{ new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(product.price) }}</TableCell>
             <TableCell>{{ product.stock }}</TableCell>
-            <TableCell>{{ product.activo ? 'Sí' : 'No' }}</TableCell>
+            <TableCell>{{ product.category?.name ?? 'Sin categoría'}}</TableCell>
+            <TableCell>{{ product.active ? 'Sí' : 'No' }}</TableCell>
             <TableCell class="flex justify-center gap-2">
                 <Button class="bg-blue-500 text-white hover:bg-blue-700" >
                     <Link :href="`/products/${product.id}`">
@@ -95,5 +69,7 @@ const deleteProduct = async (id:number) => {
         </TableBody>
       </Table>
     </div>
+    <slot />
+    <FlashNative />
   </AppLayout>
 </template>

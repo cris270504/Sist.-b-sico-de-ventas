@@ -3,11 +3,10 @@ import AppLayout from '@/layouts/AppLayout.vue'
 import { Head, usePage } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import type { Product } from '@/types'
-
-// UI
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import FlashNative from '@/components/FlashNative.vue'
 
 type BreadcrumbsItem = { title: string; href: string }
 
@@ -19,16 +18,17 @@ const Breadcrumbs: BreadcrumbsItem[] = [
   { title: 'Ver', href: '#' },
 ]
 
-// Devuelve SIEMPRE string
 const displayValue = (key: string): string => {
   const p = product.value
   if (!p) return ''
-  if (key === 'precio') return p.precio != null
+  if (key === 'description') return p.description ?? 'Sin descripción'
+  if (key === 'price') return p.price != null
     ? new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' })
-        .format(Number(p.precio))
+        .format(Number(p.price))
     : ''
+  if (key === 'category') return p.category?.name ?? 'Sin categoría'
   if (key === 'stock') return p.stock != null ? String(p.stock) : ''
-  if (key === 'activo') return typeof p.activo === 'boolean' ? (p.activo ? 'Sí' : 'No') : ''
+  if (key === 'active') return typeof p.active === 'boolean' ? (p.active ? 'Sí' : 'No') : ''
   return String((p as any)[key] ?? '')
 }
 </script>
@@ -42,11 +42,12 @@ const displayValue = (key: string): string => {
       <div class="space-y-6 max-w-lg">
         <div
           v-for="(label, key) in {
-            nombre: 'Nombre',
-            descripcion: 'Descripción',
-            precio: 'Precio',
+            name: 'Nombre',
+            description: 'Descripción',
+            price: 'Precio',
             stock: 'Stock',
-            activo: 'Activo'
+            category: 'Categoría',
+            active: 'Activo'
           }"
           :key="key"
           class="space-y-2"
@@ -67,5 +68,7 @@ const displayValue = (key: string): string => {
         </div>
       </div>
     </div>
+    <slot />
+    <FlashNative />
   </AppLayout>
 </template>

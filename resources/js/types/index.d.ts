@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-vue-next';
 import type { Config } from 'ziggy-js';
+import '@inertiajs/core'
 
 export interface Auth {
     user: User;
@@ -43,14 +44,64 @@ export interface User {
 
 export type BreadcrumbItemType = BreadcrumbItem;
 
-export interface Product{
+export type Category = {
+    id:number;
+    name:string;
+    description:string|null;
+    active:boolean;
+}
+
+export type Product = {
     id: number;
-    nombre: string;
-    descripcion: string|null;
-    precio: number;
+    name: string;
+    description: string|null;
+    price: number;
     stock: number;
-    codigo: string;
-    activo: boolean
+    category?: Category|null; 
+    category_id?: number|null;
+    active: boolean
     created_at: string;
     updated_at: string;
+}
+
+export type Customer = {
+    id: number;
+    name: string;
+    phone: string;
+    document_type: string;
+    document_number: string;
+    active: boolean
+    created_at: string;
+    updated_at: string;
+}
+
+export type Sale = {
+    id: number;
+    customer: Customer;
+    date: Date;
+    total: number;
+    items: SaleItem[];
+    notes?: string | null;
+}
+
+export type SaleItem = {
+    id: number;
+    product: Product;
+    quantity: number;
+    unit_price: number;
+    total: number;
+}
+
+declare module '@inertiajs/core' {
+  interface PageProps {
+    flash?: {
+      success?: string | null
+      error?: string | null
+    }
+    name?: string
+    quote?: { message: string; author: string }
+    auth?: { user: unknown } // tipa tu User si lo tienes
+    ziggy?: unknown          // o el tipo de Ziggy si lo tienes
+    sidebarOpen?: boolean
+  }
 }
